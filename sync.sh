@@ -6,5 +6,5 @@ DEST="$HOME/.config/omarchy/plugins/io.github.grzeskobyte.omagrid"
 mkdir -p "$DEST"
 cp -r "$(dirname "$0")"/manifest.json "$(dirname "$0")"/OmaGrid.qml \
       "$(dirname "$0")"/LabelGenerator.js "$(dirname "$0")"/config.json \
-      "$(dirname "$0")"/README.md "$DEST"
+      "$(dirname "$0")"/README.md "$(dirname "$0")"/LICENSE "$DEST"
 echo "synced -> $DEST"
