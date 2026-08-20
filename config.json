@@ -1,0 +1,9 @@
+{
+  "rowLetters": "ASDFGHJKL",
+  "colLetters": "QWERTYUIOPASDFGH",
+  "levels": [
+    { "cols": 16, "rows": 9, "labelSize": 16 },
+    { "cols": 4, "rows": 4, "labelSize": 12 },
+    { "cols": 2, "rows": 2, "labelSize": 10, "singleLetter": true }
+  ]
+}

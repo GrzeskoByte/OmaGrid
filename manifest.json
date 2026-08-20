@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.grzeskobyte.omagrid",
+  "name": "OmaGrid",
+  "version": "1.0.0",
+  "author": "GrzeskoByte",
+  "license": "MIT",
+  "description": "Turn the whole monitor into a lettered grid and click without the mouse.",
+  "kinds": [
+    "overlay"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "overlay": "OmaGrid.qml"
+  }
+}
