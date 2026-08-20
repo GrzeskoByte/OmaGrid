@@ -13,16 +13,16 @@ to that cell and left-clicks — no mouse needed.
 sudo pacman -S ydotool
 sudo systemctl enable --now ydotoold
 
-# 2. Install the plugin
-mkdir -p ~/.config/omarchy/plugins
-cp -r /path/to/omagrid ~/.config/omarchy/plugins/io.github.grzeskobyte.omagrid
-omarchy-shell shell rescanPlugins
-omarchy plugin enable io.github.grzeskobyte.omagrid
+# 2. Install the plugin (fetches from git and enables it)
+omarchy plugin add https://github.com/GrzeskoByte/OmaGrid.git --enable
 
 # 3. Add the activation keybinding to ~/.config/hypr/bindings.lua
 #    o.bind("SUPER + SHIFT + T", "OmaGrid", "omarchy-shell shell toggle io.github.grzeskobyte.omagrid")
 #    then reload Hyprland config: hyprctl reload
 ```
+
+To update later: `omarchy plugin update io.github.grzeskobyte.omagrid`.
+To uninstall: `omarchy plugin remove io.github.grzeskobyte.omagrid`.
 
 ## Usage
 
