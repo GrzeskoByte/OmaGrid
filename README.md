@@ -4,6 +4,8 @@ Press a key → the screen becomes a lettered grid → type a label → the mous
 jumps there and clicks. A mouse-free keyboard interaction layer for Omarchy
 (Hyprland).
 
+![OmaGrid grid overlay](preview.png)
+
 - **Full-monitor grid** — the focused monitor is divided into cells, each
   labeled with a two-letter combo (row letter + column letter, e.g. `AQ`).
 - **Precision zoom** — hold `Shift` and type a label to zoom into that cell
