@@ -50,6 +50,7 @@ Item {
     root.gridStack = []
     root.typeBuffer = ""
     root.zoomBuffer = ""
+    root.hasYdotool = false   // fresh check each open — the check only ever set true before
     ydotoolCheck.running = true
     configLoader.running = true   // applies config, then builds the grid (onStreamFinished)
     Qt.callLater(function () { keyCatcher.forceActiveFocus() })
@@ -315,7 +316,7 @@ Item {
               : root.gridStack.length > 0
                   ? "Zoom level " + root.gridStack.length + " · letter clicks · Shift+letter zooms deeper · Esc back"
                   : "Click: type a label (2 letters, row+column, e.g. AQ–KI) · Zoom: Shift+label · ↑/↓/←/→ select · Enter click · Esc close")
-          : "ydotool not found — grid click disabled · Esc close"
+          : "Clicking needs ydotool — install: sudo pacman -S ydotool && systemctl --user enable --now ydotool · Esc close"
         color: Color.menu.text
         font.family: Style.font.family
         font.pixelSize: Style.font.title
