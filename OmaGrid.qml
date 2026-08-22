@@ -78,7 +78,9 @@ Item {
   property var config: ({})
   Process {
     id: configLoader
-    command: ["sh", "-c", "cat \"$HOME/.config/omarchy/plugins/io.github.grzeskobyte.omagrid/config.json\" 2>/dev/null || echo '{}'"]
+    // ponytail: cap the read at 1 MiB so a huge/broken config can't bloat the shell;
+    // truncated JSON fails parse and falls back to defaults below.
+    command: ["sh", "-c", "f=\"$HOME/.config/omarchy/plugins/io.github.grzeskobyte.omagrid/config.json\"; [ -f \"$f\" ] && head -c 1048576 \"$f\" || echo '{}'"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.applyConfig(String(text))
@@ -89,15 +91,24 @@ Item {
     try { root.config = JSON.parse(raw) } catch (e) { root.config = {} }
     var levels = root.config.levels
     var dims = [], labels = []
-    var ok = Array.isArray(levels) && levels.length >= 1
+    // ponytail: caps below bound every config-driven allocation: 5 levels max
+    // (default is 3), 676 cells/level, labels <= 8 chars, labelSize <= 200px.
+    var ok = Array.isArray(levels) && levels.length >= 1 && levels.length <= 5
     if (ok) {
       for (var i = 0; i < levels.length; i++) {
         var lvl = levels[i] || {}
         var c = Number(lvl.cols), r = Number(lvl.rows)
-        if (!(c >= 1 && r >= 1 && c * r <= 676)) { ok = false; break }
-        dims.push({ cols: c, rows: r, labelSize: Number(lvl.labelSize) > 0 ? Number(lvl.labelSize) : Style.font.heading, colW: root.weights(c, lvl.colWeights), rowW: root.weights(r, lvl.rowWeights) })
+        if (!(c >= 1 && r >= 1 && c === Math.floor(c) && r === Math.floor(r) && c * r <= 676)) { ok = false; break }
+        var ls = Number(lvl.labelSize); ls = ls > 0 ? Math.min(ls, 200) : Style.font.heading
+        var explicit = Array.isArray(lvl.labels) && lvl.labels.length === c * r
+        if (explicit) {
+          for (var li = 0; li < lvl.labels.length; li++)
+            if (String(lvl.labels[li]).length > 8) { ok = false; break }
+          if (!ok) break
+        }
+        dims.push({ cols: c, rows: r, labelSize: ls, colW: root.weights(c, lvl.colWeights), rowW: root.weights(r, lvl.rowWeights) })
         // Per level: explicit labels, or single-letter (A–Z), or two-letter row+col combos.
-        labels.push(Array.isArray(lvl.labels) && lvl.labels.length === c * r
+        labels.push(explicit
           ? lvl.labels.map(String)
           : lvl.singleLetter === true && c * r <= 26
               ? Labels.single(c * r)
@@ -159,11 +170,13 @@ Item {
 
   // per-level column/row weight arrays (all 1s when unset). Sum is normalized
   // to the rect, so e.g. colWeights [1,2,1] makes the middle column twice as wide.
+  // ponytail: clamp each weight to 1000 so huge values can't overflow the sum to
+  // Infinity and produce NaN geometry (only ratios matter, so legit configs are unaffected).
   function weights(len, arr) {
     var w = []
     for (var i = 0; i < len; i++) {
       var v = (arr && i < arr.length) ? Number(arr[i]) : 0
-      w.push(v > 0 ? v : 1)
+      w.push(v > 0 ? Math.min(v, 1000) : 1)
     }
     return w
   }
