@@ -283,6 +283,7 @@ Item {
           Text {
             anchors.centerIn: parent
             text: root.curLabels[index]
+            textFormat: Text.PlainText  // labels are user config; never interpret as rich text
             color: index === root.gridSelected ? Color.menu.selectedText : Color.menu.text
             font.family: Style.font.family
             font.pixelSize: root.curDims.labelSize || Style.font.heading
